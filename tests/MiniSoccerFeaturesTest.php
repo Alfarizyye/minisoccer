@@ -98,4 +98,19 @@ class MiniSoccerFeaturesTest extends TestCase {
         $this->assertEquals('success', $result['status']);
         $this->assertEquals('Pendaftaran berhasil! Silakan login.', $result['message']);
     }
+
+    // ==========================================
+    // FITUR 3: FORGOT PASSWORD
+    // ==========================================
+    public function testForgotPasswordGeneratesValidWhatsAppUrl() {
+        // [ARRANGE]
+        $auth = new AuthService($this->createMock(PDO::class));
+
+        // [ACT]
+        $url = $auth->generateForgotPasswordUrl('6281216109920');
+
+        // [ASSERT]
+        $this->assertStringStartsWith('https://wa.me/6281216109920?text=', $url);
+        $this->assertStringContainsString('Admin%20MiniSoccer', $url);
+    }
 }
