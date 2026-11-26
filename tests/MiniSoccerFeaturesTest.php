@@ -53,4 +53,49 @@ class MiniSoccerFeaturesTest extends TestCase {
         $this->assertEquals('error', $result['status']);
         $this->assertEquals('Email atau password salah.', $result['message']);
     }
+
+    // ==========================================
+    // FITUR 2: REGISTER (Duplicate & Success)
+    // ==========================================
+    public function testRegisterEmailAlreadyExists() {
+        // [ARRANGE]
+        $stmtStub = $this->createMock(PDOStatement::class);
+        $stmtStub->method('rowCount')->willReturn(1); // Email sudah terdaftar
+
+        $pdoStub = $this->createMock(PDO::class);
+        $pdoStub->method('prepare')->willReturn($stmtStub);
+
+        $auth = new AuthService($pdoStub);
+
+        // [ACT]
+        $result = $auth->register('Budi', 'budi@test.com', 'rahasia', '08123456789');
+
+        // [ASSERT]
+        $this->assertEquals('error', $result['status']);
+        $this->assertEquals('Email sudah terdaftar!', $result['message']);
+    }
+
+    public function testRegisterSuccessWithMockVerification() {
+        // [ARRANGE] Mock untuk memastikan query INSERT dieksekusi 1 kali
+        $stmtCheck = $this->createMock(PDOStatement::class);
+        $stmtCheck->method('rowCount')->willReturn(0);
+
+        $stmtInsert = $this->createMock(PDOStatement::class);
+        $stmtInsert->expects($this->once())->method('execute')->willReturn(true);
+
+        $pdoMock = $this->createMock(PDO::class);
+        $pdoMock->method('prepare')->willReturnCallback(function($sql) use ($stmtCheck, $stmtInsert) {
+            if (strpos($sql, 'SELECT id') !== false) return $stmtCheck;
+            return $stmtInsert;
+        });
+
+        $auth = new AuthService($pdoMock);
+
+        // [ACT]
+        $result = $auth->register('New User', 'new@test.com', 'rahasia', '08123456789');
+
+        // [ASSERT]
+        $this->assertEquals('success', $result['status']);
+        $this->assertEquals('Pendaftaran berhasil! Silakan login.', $result['message']);
+    }
 }
