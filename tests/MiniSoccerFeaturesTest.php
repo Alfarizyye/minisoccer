@@ -3,6 +3,7 @@
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../src/AuthService.php';
+require_once __DIR__ . '/../src/BookingService.php';
 
 class MiniSoccerFeaturesTest extends TestCase {
 
@@ -112,5 +113,48 @@ class MiniSoccerFeaturesTest extends TestCase {
         // [ASSERT]
         $this->assertStringStartsWith('https://wa.me/6281216109920?text=', $url);
         $this->assertStringContainsString('Admin%20MiniSoccer', $url);
+    }
+
+    // ==========================================
+    // FITUR 4: BOOKING (Time Validation & Clashing)
+    // ==========================================
+    public function testBookingValidationFailsWhenStartTimeAfterEndTime() {
+        // [ARRANGE]
+        $bookingService = new BookingService($this->createMock(PDO::class));
+
+        // [ACT]
+        $result = $bookingService->processBooking(1, 1, '2026-12-01', '16:00', '14:00');
+
+        // [ASSERT]
+        $this->assertEquals('error', $result['status']);
+        $this->assertEquals('Waktu selesai harus setelah waktu mulai.', $result['message']);
+    }
+
+    public function testBookingSuccessCalculatesTotalPrice() {
+        // [ARRANGE]
+        $stmtCheck = $this->createMock(PDOStatement::class);
+        $stmtCheck->method('rowCount')->willReturn(0);
+
+        $stmtField = $this->createMock(PDOStatement::class);
+        $stmtField->method('fetch')->willReturn(['price_per_hour' => 150000]);
+
+        $stmtInsert = $this->createMock(PDOStatement::class);
+        $stmtInsert->expects($this->once())->method('execute')->willReturn(true);
+
+        $pdoMock = $this->createMock(PDO::class);
+        $pdoMock->method('prepare')->willReturnCallback(function($sql) use ($stmtCheck, $stmtField, $stmtInsert) {
+            if (strpos($sql, 'bookings WHERE') !== false) return $stmtCheck;
+            if (strpos($sql, 'fields WHERE') !== false) return $stmtField;
+            return $stmtInsert;
+        });
+
+        $bookingService = new BookingService($pdoMock);
+
+        // [ACT] Durasi 2 jam (08:00 - 10:00) x 150.000 = 300.000
+        $result = $bookingService->processBooking(1, 1, '2026-12-01', '08:00', '10:00');
+
+        // [ASSERT]
+        $this->assertEquals('success', $result['status']);
+        $this->assertEquals(300000, $result['total_price']);
     }
 }
