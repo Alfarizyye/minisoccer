@@ -257,4 +257,31 @@ class MiniSoccerFeaturesTest extends TestCase {
         $this->assertEquals('success', $result['status']);
         $this->assertEquals('Pengumuman mabar berhasil diposting!', $result['message']);
     }
+
+    // ==========================================
+    // FITUR 8: PROFILE (Update Profile User)
+    // ==========================================
+    public function testUpdateProfileExistingUserSuccess() {
+        // [ARRANGE]
+        $stmtCheck = $this->createMock(PDOStatement::class);
+        $stmtCheck->method('rowCount')->willReturn(1); // Profil sudah ada
+
+        $stmtUpdate = $this->createMock(PDOStatement::class);
+        $stmtUpdate->expects($this->once())->method('execute')->willReturn(true);
+
+        $pdoMock = $this->createMock(PDO::class);
+        $pdoMock->method('prepare')->willReturnCallback(function($sql) use ($stmtCheck, $stmtUpdate) {
+            if (strpos($sql, 'SELECT id') !== false) return $stmtCheck;
+            return $stmtUpdate;
+        });
+
+        $community = new CommunityService($pdoMock);
+
+        // [ACT]
+        $result = $community->updateProfile(1, 'Striker lincah', 'Forward', 10, 'Right', 'Malang');
+
+        // [ASSERT]
+        $this->assertEquals('success', $result['status']);
+        $this->assertEquals('Profil berhasil diperbarui!', $result['message']);
+    }
 }
