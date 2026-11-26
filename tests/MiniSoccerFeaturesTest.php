@@ -4,6 +4,7 @@ use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../src/AuthService.php';
 require_once __DIR__ . '/../src/BookingService.php';
+require_once __DIR__ . '/../src/CommunityService.php';
 
 class MiniSoccerFeaturesTest extends TestCase {
 
@@ -222,5 +223,38 @@ class MiniSoccerFeaturesTest extends TestCase {
         // [ASSERT]
         $this->assertCount(2, $history);
         $this->assertEquals('Lapangan A', $history[0]['field_name']);
+    }
+
+    // ==========================================
+    // FITUR 7: CARI TEMAN (MABAR POST)
+    // ==========================================
+    public function testCreateMabarPostValidationFailsIfEmptyFields() {
+        // [ARRANGE]
+        $community = new CommunityService($this->createMock(PDO::class));
+
+        // [ACT] Slot needed bernilai 0
+        $result = $community->createMabarPost(1, '', '2026-12-01', '19:00', 'Lapangan B', 0, '08123');
+
+        // [ASSERT]
+        $this->assertEquals('error', $result['status']);
+        $this->assertEquals('Semua kolom wajib diisi dengan benar.', $result['message']);
+    }
+
+    public function testCreateMabarPostSuccess() {
+        // [ARRANGE]
+        $stmtMock = $this->createMock(PDOStatement::class);
+        $stmtMock->expects($this->once())->method('execute')->willReturn(true);
+
+        $pdoMock = $this->createMock(PDO::class);
+        $pdoMock->method('prepare')->willReturn($stmtMock);
+
+        $community = new CommunityService($pdoMock);
+
+        // [ACT]
+        $result = $community->createMabarPost(1, 'Mabar Santai Malam Minggu', '2026-12-01', '20:00', 'Lapangan Sintetis A', 4, 'WA: 081216109920');
+
+        // [ASSERT]
+        $this->assertEquals('success', $result['status']);
+        $this->assertEquals('Pengumuman mabar berhasil diposting!', $result['message']);
     }
 }
