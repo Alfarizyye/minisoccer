@@ -196,4 +196,31 @@ class MiniSoccerFeaturesTest extends TestCase {
         $this->assertEquals('success', $result['status']);
         $this->assertStringStartsWith('proof_5_', $result['filename']);
     }
+
+    // ==========================================
+    // FITUR 6: RIWAYAT BOOKING
+    // ==========================================
+    public function testGetBookingHistoryReturnsUserBookings() {
+        // [ARRANGE]
+        $dummyBookings = [
+            ['id' => 1, 'field_name' => 'Lapangan A', 'booking_date' => '2026-12-01', 'status' => 'paid'],
+            ['id' => 2, 'field_name' => 'Lapangan B', 'booking_date' => '2026-12-05', 'status' => 'pending']
+        ];
+
+        $stmtStub = $this->createMock(PDOStatement::class);
+        $stmtStub->method('execute')->willReturn(true);
+        $stmtStub->method('fetchAll')->willReturn($dummyBookings);
+
+        $pdoStub = $this->createMock(PDO::class);
+        $pdoStub->method('prepare')->willReturn($stmtStub);
+
+        $bookingService = new BookingService($pdoStub);
+
+        // [ACT]
+        $history = $bookingService->getBookingHistory(1);
+
+        // [ASSERT]
+        $this->assertCount(2, $history);
+        $this->assertEquals('Lapangan A', $history[0]['field_name']);
+    }
 }
