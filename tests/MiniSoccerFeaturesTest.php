@@ -157,4 +157,43 @@ class MiniSoccerFeaturesTest extends TestCase {
         $this->assertEquals('success', $result['status']);
         $this->assertEquals(300000, $result['total_price']);
     }
+
+    // ==========================================
+    // FITUR 5: PAYMENT (Invalid Ext & Upload Success)
+    // ==========================================
+    public function testPaymentRejectsInvalidFileExtension() {
+        // [ARRANGE]
+        $bookingService = new BookingService($this->createMock(PDO::class));
+
+        // [ACT]
+        $result = $bookingService->processPayment(1, 'malicious.pdf', '/tmp/php123');
+
+        // [ASSERT]
+        $this->assertEquals('error', $result['status']);
+        $this->assertStringContainsString('Hanya format JPG, JPEG, dan PNG', $result['message']);
+    }
+
+    public function testPaymentSuccessUpdatesBookingStatus() {
+        // [ARRANGE] Verifikasi query insert payment dan update booking
+        $stmtPayment = $this->createMock(PDOStatement::class);
+        $stmtPayment->expects($this->once())->method('execute')->willReturn(true);
+
+        $stmtUpdate = $this->createMock(PDOStatement::class);
+        $stmtUpdate->expects($this->once())->method('execute')->willReturn(true);
+
+        $pdoMock = $this->createMock(PDO::class);
+        $pdoMock->method('prepare')->willReturnCallback(function($sql) use ($stmtPayment, $stmtUpdate) {
+            if (strpos($sql, 'INSERT INTO payments') !== false) return $stmtPayment;
+            return $stmtUpdate;
+        });
+
+        $bookingService = new BookingService($pdoMock);
+
+        // [ACT]
+        $result = $bookingService->processPayment(5, 'struk_transfer.jpg', '/tmp/phpxyz', true);
+
+        // [ASSERT]
+        $this->assertEquals('success', $result['status']);
+        $this->assertStringStartsWith('proof_5_', $result['filename']);
+    }
 }
