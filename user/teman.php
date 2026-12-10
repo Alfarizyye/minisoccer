@@ -58,8 +58,14 @@ $posts = $stmt->fetchAll();
                     </div>
                 </div>
                 <div class="hidden md:flex items-center">
-                    <span class="text-slate-600 mr-4">Halo, <?= htmlspecialchars($user_name) ?>!</span>
-                    <a href="../auth/logout.php" class="bg-red-50 text-red-600 hover:bg-red-100 px-4 py-2 rounded-lg font-medium transition">Logout</a>
+                    <span class="text-slate-600 mr-3 text-sm font-medium">Halo, <?= htmlspecialchars($user_name) ?>!</span>
+                    <a href="profile.php" title="Profil Saya" aria-label="Profil Saya" class="flex items-center justify-center w-10 h-10 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-600 hover:text-emerald-700 border border-emerald-200 shadow-sm transition-all duration-200 mr-3 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </a>
+                    <a href="../auth/logout.php" class="bg-red-50 text-red-600 hover:bg-red-100 px-4 py-2 rounded-lg font-medium transition text-sm">Logout</a>
                 </div>
                 <!-- Mobile menu button -->
                 <div class="flex items-center md:hidden">
@@ -82,10 +88,15 @@ $posts = $stmt->fetchAll();
                 <a href="teman.php" class="bg-emerald-50 text-emerald-700 block px-3 py-2 rounded-md text-base font-medium">Cari Teman</a>
             </div>
             <div class="pt-4 pb-3 border-t border-slate-200">
-                <div class="flex items-center px-5">
-                    <div class="ml-3">
-                        <div class="text-base font-medium text-slate-800">Halo, <?= htmlspecialchars($user_name) ?>!</div>
-                    </div>
+                <div class="flex items-center justify-between px-5">
+                    <div class="text-base font-medium text-slate-800">Halo, <?= htmlspecialchars($user_name) ?>!</div>
+                    <a href="profile.php" title="Profil Saya" class="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-lg border border-emerald-200 text-xs font-semibold">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>Profil</span>
+                    </a>
                 </div>
                 <div class="mt-3 px-2 space-y-1">
                     <a href="../auth/logout.php" class="block px-3 py-2 rounded-md text-base font-medium text-red-600 hover:text-red-800 hover:bg-red-50">Logout</a>
