@@ -1,0 +1,86 @@
+# ==============================================================================
+# MiniSoccer Booking System - Optimasi Caching & Kompresi (Laragon / Apache)
+# ==============================================================================
+
+<IfModule mod_mime.c>
+    AddType image/webp .webp
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# 1. Kompresi GZIP (aktif otomatis jika mod_deflate tersedia di Apache)
+# ------------------------------------------------------------------------------
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css
+        AddOutputFilterByType DEFLATE text/javascript application/javascript application/x-javascript
+        AddOutputFilterByType DEFLATE application/json application/xml application/xhtml+xml
+        AddOutputFilterByType DEFLATE image/svg+xml font/ttf font/otf application/font-woff application/font-woff2
+    </IfModule>
+
+    <IfModule !mod_filter.c>
+        <FilesMatch "\.(html|htm|php|css|js|mjs|json|xml|svg|txt)$">
+            SetOutputFilter DEFLATE
+        </FilesMatch>
+    </IfModule>
+
+    # Hindari kompresi ulang file yang sudah terkompresi secara native
+    <IfModule mod_setenvif.c>
+        SetEnvIfNoCase Request_URI "\.(?:gif|jpe?g|png|webp|avif|woff2?|zip|gz|mp4)$" no-gzip dont-vary
+    </IfModule>
+
+    # Pastikan proxy/browser menyimpan cache terpisah berdasarkan Accept-Encoding
+    <IfModule mod_headers.c>
+        <FilesMatch "\.(js|css|xml|svg|json|html|htm|php)$">
+            Header append Vary Accept-Encoding
+        </FilesMatch>
+    </IfModule>
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# 2. Browser Caching untuk Aset Statis (Expires + Cache-Control)
+#    Catatan: Halaman dinamis (.php) TIDAK di-cache agar session, login,
+#    booking, dan pembayaran tetap berjalan real-time dan aman.
+# ------------------------------------------------------------------------------
+<IfModule mod_expires.c>
+    ExpiresActive On
+
+    # Gambar & Ikon Statis (30 hari)
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/avif "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/gif "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/x-icon "access plus 30 days"
+    ExpiresByType image/vnd.microsoft.icon "access plus 30 days"
+
+    # Font Web (30 hari)
+    ExpiresByType font/woff "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 30 days"
+    ExpiresByType application/font-woff "access plus 30 days"
+    ExpiresByType application/font-woff2 "access plus 30 days"
+    ExpiresByType font/ttf "access plus 30 days"
+    ExpiresByType font/otf "access plus 30 days"
+
+    # CSS & JavaScript Lokal (7 hari)
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType text/javascript "access plus 7 days"
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Cache-Control 30 hari untuk gambar & font statis
+    <FilesMatch "\.(webp|avif|png|jpe?g|gif|svg|ico|woff2?|ttf|otf|eot)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+
+    # Cache-Control 7 hari untuk stylesheet dan script lokal
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+
+    # Jaga agar script PHP dinamis tidak pernah memakai cache statis
+    <FilesMatch "\.(php|phtml)$">
+        Header always unset Expires
+    </FilesMatch>
+</IfModule>

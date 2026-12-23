@@ -7,7 +7,8 @@ session_start();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mini Soccer Booking System</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preload" as="image" href="assets/images/hero.webp" type="image/webp">
+    <link rel="stylesheet" href="assets/css/tailwind.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
@@ -87,7 +88,10 @@ session_start();
             </div>
         </div>
         <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2 mt-10 lg:mt-0">
-            <img class="h-64 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full shadow-inner" src="assets/images/hero.png" alt="Mini Soccer Field">
+            <picture class="block w-full h-full">
+                <source srcset="assets/images/hero.webp" type="image/webp">
+                <img class="h-64 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full shadow-inner" src="assets/images/hero.png" alt="Mini Soccer Field" width="800" height="800" loading="eager" decoding="async" fetchpriority="high">
+            </picture>
         </div>
     </div>
 
